@@ -1,0 +1,159 @@
+# ============================================================
+# Configuration for eBird Observer Skill Analysis
+# ============================================================
+
+# Data Paths
+# Update these paths with your actual data locations
+data:
+  # eBird Basic Dataset (EBD) paths for each location
+  ebd_paths:
+    Bulgaria: "./inputs/ebd_BG_202401_202412_smp_relSep-2025.txt"
+    New_York: "./inputs/ebd_US-NY_202401_202412_smp_relSep-2025.txt"
+    Chile_Santiago: "./inputs/ebd_CL-RM_202401_202412_smp_relSep-2025.txt"
+  
+  # MCD12Q1 Land Cover data directory (for Kelling model)
+  mcd12q1_directory: "inputs/MCD12Q1_2024"
+  
+  # Output directory for all results
+  output_directory: "outputs"
+
+# TrueSkill Model Parameters
+trueskill:
+  # Hyperparameters
+  MU0: 25.0              # Initial skill mean
+  SIGMA0: 8.333          # Initial skill std deviation (25.0 / 3.0)
+  BETA: 4.167            # Skill class width (25.0 / 6.0)
+  TAU: 0.083             # Skill drift per time unit (25.0 / 300.0)
+  MIN_SIGMA: null        # Minimum sigma (auto-computed if null)
+  
+  # Match construction
+  DRAW_MARGIN_SD: 0.15   # Draw margin in standardized residual units
+  SIZE: 2                # Team size for 1v1 matches
+  
+  # Data filtering
+  CATEGORY_SCOPE:        # Observation categories to include
+    - "species"
+    - "issf"
+  USE_COMPLETE: true     # Use only complete checklists
+  MAX_DURATION: 120.0    # Maximum checklist duration (minutes)
+
+# Yu + Kelling Model Parameters
+yu_kelling:
+  # Model selection
+  K_VALUES:              # Number of clusters to try
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  N_RESTARTS: 5          # Number of random initializations for EM
+  
+  # EM algorithm
+  MAX_ITER: 100          # Maximum EM iterations
+  TOL: 0.0001            # Convergence tolerance
+  
+  # Data preprocessing
+  MIN_CHECKLISTS: 20     # Minimum checklists per observer
+  MAX_DURATION: 120  # Maximum checklist duration (mins)
+  VAL_FRACTION: 0.2      # Validation set fraction
+  
+  # Computation
+  USE_CUDA: true         # Use CUDA if available
+  RANDOM_STATE: 42       # Random seed for reproducibility
+
+# Kelling Observer Skill Model Parameters
+kelling:
+  # Standardized prediction conditions
+  STANDARDIZED_MONTH: 9           # September
+  STANDARDIZED_DAY: 1
+  STANDARDIZED_HOUR: 7            # 7am
+  STANDARDIZED_DURATION_HOURS: 1.0
+  STANDARDIZED_DISTANCE_KM: 1.0
+  STANDARDIZED_CHECKLIST_NUMBER: 100
+  
+  # Land cover analysis
+  LANDCOVER_WINDOW_KM: 3.0        # 3km x 3km window
+  
+  # Data filtering
+  MIN_CHECKLISTS_PER_OBSERVER: 5
+  TIME_RANGE_HOURS:               # Only analyze 5am-8am
+    - 5
+    - 8
+
+# Bulgaria Flyway Definitions
+flyways:
+  via_pontica:
+    - "BG-02"  # Burgas
+    - "BG-08"  # Dobrich
+    - "BG-03"  # Varna
+    - "BG-17"  # Razgrad
+    - "BG-19"  # Silistra
+    - "BG-18"  # Ruse
+    - "BG-27"  # Shumen
+  
+  via_aristotelis:
+    - "BG-05"  # Vidin
+    - "BG-12"  # Montana
+    - "BG-06"  # Vratsa
+    - "BG-01"  # Blagoevgrad
+    - "BG-14"  # Pernik
+    - "BG-23"  # Sofia
+    - "BG-22"  # Sofia-Grad
+    - "BG-10"  # Kyustendil
+  
+  # via_balcanica is automatically computed as all other states
+
+# State Name Mapping (Bulgaria)
+state_names:
+  BG-01: "Blagoevgrad"
+  BG-02: "Burgas"
+  BG-08: "Dobrich"
+  BG-07: "Gabrovo"
+  BG-26: "Haskovo"
+  BG-09: "Kardzhali"
+  BG-10: "Kyustendil"
+  BG-11: "Lovech"
+  BG-12: "Montana"
+  BG-13: "Pazardzhik"
+  BG-14: "Pernik"
+  BG-15: "Pleven"
+  BG-16: "Plovdiv"
+  BG-17: "Razgrad"
+  BG-18: "Ruse"
+  BG-27: "Shumen"
+  BG-19: "Silistra"
+  BG-20: "Sliven"
+  BG-21: "Smolyan"
+  BG-23: "Sofia"
+  BG-22: "Sofia-Grad"
+  BG-24: "Stara Zagora"
+  BG-25: "Targovishte"
+  BG-03: "Varna"
+  BG-04: "Veliko Tarnovo"
+  BG-05: "Vidin"
+  BG-06: "Vratsa"
+  BG-28: "Yambol"
+
+# Visualization Settings
+visualization:
+  DPI: 300               # Resolution for saved figures
+  FIGSIZE_DEFAULT:       # Default figure size
+    - 12
+    - 8
+  STYLE: "whitegrid"     # Seaborn style
+  COLOR_PALETTE: "Set1"  # Color palette for clusters
+
+# Analysis Settings
+analysis:
+  # Which analyses to run
+  RUN_YU_KELLING: true
+  RUN_TRUESKILL: true
+  
+  # Per-flyway analysis for TrueSkill
+  TRUESKILL_PER_FLYWAY: true
+  
+  # Generate comprehensive reports
+  GENERATE_REPORTS: true
+  
+  # Number of top observers to show in leaderboards
+  TOP_N_OBSERVERS: 15
